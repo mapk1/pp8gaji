@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pengurusan Gaji</title>
+    <!-- Font Google -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Ikon FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-dark: #0f172a;
+            --bg-card: rgba(255, 255, 255, 0.95);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        /* --- UTILITAS --- */
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.4s ease-in-out forwards; }
+        .slide-up { animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- HALAMAN LOGIN --- */
+        #loginPage {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .login-card {
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .login-card h1 { font-size: 1.5rem; margin-bottom: 5px; }
+        .login-card p { color: var(--text-muted); margin-bottom: 30px; font-size: 0.9rem; }
+
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            outline: none;
+        }
+        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4); }
+
+        /* --- APLIKASI UTAMA (DASHBOARD) --- */
+        #appDashboard {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: #f8fafc;
+        }
+
+        /* Header */
+        .app-header {
+            background: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            z-index: 5;
+        }
+        .app-header h1 { font-size: 1.2rem; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .user-profile { display: flex; align-items: center; gap: 15px; }
+        .avatar {
+            width: 40px; height: 40px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 1.1rem;
+        }
+        .btn-logout {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .btn-logout:hover { background: var(--danger); color: white; }
+
+        /* Konten Utama */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Panel Kiri - Data Diri & Tabel */
+        .left-panel { display: flex; flex-direction: column; gap: 20px; }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+        .card h3 { font-size: 1.1rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; color: var(--text-main); }
+
+        /* Form Profil Karyawan */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+        .profile-grid .form-group { margin-bottom: 0; }
+
+        /* Tabel */
+        .table-wrapper { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); max-height: 400px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { background: #f8fafc; padding: 12px; text-align: left; font-weight: 600; color: var(--text-muted); border-bottom: 2px solid var(--border); position: sticky; top: 0; }
+        td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+        tr:hover td { background: #f8fafc; }
+        
+        .input-cell { width: 100%; border: 1px solid transparent; padding: 5px; border-radius: 5px; text-align: right; font-family: inherit; }
+        .input-cell:focus { outline: none; border-color: var(--primary); background: white; }
+        .input-cell.negative { color: var(--danger); }
+        .input-cell.positive { color: var(--success); }
+
+        /* Custom Checkbox */
+        .checkbox-container { display: block; position: relative; cursor: pointer; width: 20px; height: 20px; }
+        .checkbox-container input { position: absolute; opacity: 0; cursor: pointer; }
+        .checkmark { position: absolute; top: 0; left: 0; height: 20px; width: 20px; background-color: #eee; border-radius: 5px; border: 2px solid #d1d5db; transition: 0.2s; }
+        .checkbox-container:hover input ~ .checkmark { background-color: #ddd; }
+        .checkbox-container input:checked ~ .checkmark { background-color: var(--primary); border-color: var(--primary); }
+        .checkmark:after { content: ""; position: absolute; display: none; left: 6px; top: 2px; width: 5px; height: 10px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+        .checkbox-container input:checked ~ .checkmark:after { display: block; }
+
+        /* Panel Kanan - Ringkasan */
+        .right-panel { position: sticky; top: 0; height: fit-content; }
+        
+        .summary-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed var(--border); }
+        .summary-item:last-child { border-bottom: none; }
+        .summary-label { color: var(--text-muted); font-size: 0.9rem; }
+        .summary-value { font-weight: 600; }
+
+        .net-pay-box {
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            color: white; padding: 25px; border-radius: 15px; text-align: center; margin-top: 20px;
+            box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4);
+        }
+        .net-pay-label { font-size: 0.9rem; opacity: 0.9; margin-bottom: 5px; }
+        .net-pay-value { font-size: 2.2rem; font-weight: 700; }
+
+        @keyframes flash { 0% { transform: scale(1); } 50% { transform: scale(1.05); color: #fbbf24; } 100% { transform: scale(1); } }
+        .animate-update { animation: flash 0.4s ease; }
+
+        /* Responsif */
+        @media (max-width: 1024px) {
+            .main-content { grid-template-columns: 1fr; }
+            .profile-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= HALAMAN LOGIN ================= -->
+    <div id="loginPage" class="fade-in">
+        <div class="login-card slide-up">
+            <div class="login-icon"><i class="fas fa-user-shield"></i></div>
+            <h1>Log Masuk Admin</h1>
+            <p>Sistem Pengurusan Gaji Karyawan</p>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" class="form-control" id="loginUser" placeholder="Masukkan username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" class="form-control" id="loginPass" placeholder="Masukkan password" required>
+                </div>
+                <button type="submit" class="btn-primary">
+                    Log Masuk <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+            <p style="margin-top: 20px; font-size: 0.8rem; color: var(--text-muted);">
+                *Demo: Masukkan apa saja username & password.
+            </p>
+        </div>
+    </div>
+
+    <!-- ================= APLIKASI UTAMA ================= -->
+    <div id="appDashboard" class="hidden fade-in">
+        <!-- Header -->
+        <header class="app-header">
+            <h1><i class="fas fa-wallet"></i> PP8gaji</h1>
+            <div class="user-profile">
+                <span style="font-size: 0.9rem; font-weight: 500;" id="displayAdmin">Admin</span>
+                <div class="avatar" id="avatarInitial">A</div>
+                <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Log Keluar</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content slide-up">
+            
+            <!-- Kiri: Profil & Tabel -->
+            <div class="left-panel">
+                
+                <!-- Card: Maklumat Karyawan -->
+                <div class="card">
+                    <h3><i class="fas fa-id-card"></i> Maklumat Karyawan</h3>
+                    <div class="profile-grid">
+                        <div class="form-group">
+                            <label>Nama Penuh</label>
+                            <input type="text" class="form-control" id="empName" placeholder="Contoh: Ahmad Bin Ali" oninput="updateProfile()">
+                        </div>
+                        <div class="form-group">
+                            <label>Jawatan</label>
+                            <input type="text" class="form-control" id="empRole" placeholder="Contoh: Jurujual" oninput="updateProfile()">
+                        </div>
+                        <div class="form-group">
+                            <label>Kadar Upah Harian (RM)</label>
+                            <input type="number" class="form-control" id="empWage" value="60.00" step="0.01" oninput="calculateSalary()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card: Jadual Kehadiran -->
+                <div class="card">
+                    <h3><i class="fas fa-calendar-alt"></i> Rekod</h3>
+                    <div class="table-wrapper">
+                        <table id="workTable">
+                            <thead>
+                                <tr>
+                                    <th>Tarikh</th>
+                                    <th>Hadir</th>
+                                    <th style="text-align: right;">Jualan (RM)</th>
+                                    <th style="text-align: right;">Advanced (RM)</th>
+                                    <th style="text-align: right;">Bonus (RM)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <!-- Diisi JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Kanan: Ringkasan Gaji -->
+            <div class="right-panel">
+                <div class="card">
+                    <h3><i class="fas fa-calculator"></i> Penyata Gaji</h3>
+                    
+                    <div class="summary-item">
+                        <span class="summary-label">Nama Karyawan</span>
+                        <span class="summary-value" id="sumName">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Jawatan</span>
+                        <span class="summary-value" id="sumRole">-</span>
+                    </div>
+                    <hr style="border:0; border-top:1px solid var(--border); margin: 10px 0;">
+                    
+                    <div class="summary-item">
+                        <span class="summary-label">Jumlah Hari Kerja</span>
+                        <span class="summary-value" id="sumDays">0 Hari</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Gaji Pokok</span>
+                        <span class="summary-value" id="basicSalary">RM 0.00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Jumlah Jualan</span>
+                        <span class="summary-value" id="sumSales">RM 0.00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Komisen (1%)</span>
+                        <span class="summary-value" id="commission">RM 0.00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Bonus Tambahan</span>
+                        <span class="summary-value" id="sumGift">RM 0.00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Potongan Advanced</span>
+                        <span class="summary-value" style="color: var(--danger);" id="sumKasbon">- RM 0.00</span>
+                    </div>
+
+                    <div class="net-pay-box">
+                        <div class="net-pay-label">JUMLAH BERSIH (NET PAY)</div>
+                        <div class="net-pay-value" id="netPay">RM 0.00</div>
+                    </div>
+
+                    <button class="btn-primary" style="margin-top: 20px; background: var(--success);" onclick="saveData()">
+                        <i class="fas fa-save"></i> Simpan & Cetak Slip
+                    </button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // --- KONFIGURASI ---
+        const DAYS_IN_MONTH = 31;
+        const MONTH_YEAR = "12/2026";
+        
+        // Data awal (boleh dikosongkan jika user mahu input dari kosong)
+        const initialData = {
+            1: { present: true, sales: -1070.00, kasbon: 0, gift: 0 },
+            2: { present: true, sales: 2673.00, kasbon: 0, gift: 0 },
+            3: { present: true, sales: 942.00, kasbon: 0, gift: 0 },
+            4: { present: true, sales: 413.00, kasbon: 0, gift: 20.00 },
+            5: { present: true, sales: 330.00, kasbon: 0, gift: 0 },
+            6: { present: true, sales: 1649.00, kasbon: 0, gift: 0 },
+            7: { present: true, sales: 427.00, kasbon: 0, gift: 0 }
+        };
+
+        // ==========================================
+        // 1. LOGIK LOGIN & LOGOUT
+        // ==========================================
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = document.getElementById('loginUser').value;
+            
+            // Sembunyikan login, tunjukkan dashboard
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('appDashboard').classList.remove('hidden');
+            
+            // Set nama admin di header
+            document.getElementById('displayAdmin').innerText = user;
+            document.getElementById('avatarInitial').innerText = user.charAt(0).toUpperCase();
+            
+            // Jalankan fungsi inisialisasi aplikasi
+            initApp();
+        });
+
+        function logout() {
+            if(confirm('Adakah anda pasti ingin log keluar?')) {
+                document.getElementById('appDashboard').classList.add('hidden');
+                document.getElementById('loginPage').classList.remove('hidden');
+                document.getElementById('loginForm').reset();
+            }
+        }
+
+        // ==========================================
+        // 2. LOGIK APLIKASI GAJI
+        // ==========================================
+        let isAppInitialized = false;
+
+        function initApp() {
+            if (isAppInitialized) return; // Elak render berganda
+            isAppInitialized = true;
+
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = ''; // Kosongkan dahulu
+
+            for (let i = 1; i <= DAYS_IN_MONTH; i++) {
+                let data = initialData[i] || { present: false, sales: 0, kasbon: 0, gift: 0 };
+                
+                let salesVal = data.sales === 0 ? '' : data.sales;
+                let kasbonVal = data.kasbon === 0 ? '' : data.kasbon;
+                let giftVal = data.gift === 0 ? '' : data.gift;
+                let dateStr = `${i.toString().padStart(2, '0')}/${MONTH_YEAR}`;
+
+                let row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="color: var(--text-muted); font-size: 0.85rem;">${dateStr}</td>
+                    <td>
+                        <label class="checkbox-container">
+                            <input type="checkbox" class="presence-check" ${data.present ? 'checked' : ''}>
+                            <span class="checkmark"></span>
+                        </label>
+                    </td>
+                    <td><input type="number" class="input-cell sales-input" value="${salesVal}" placeholder="0" step="0.01"></td>
+                    <td><input type="number" class="input-cell kasbon-input" value="${kasbonVal}" placeholder="0" step="0.01"></td>
+                    <td><input type="number" class="input-cell gift-input" value="${giftVal}" placeholder="0" step="0.01"></td>
+                `;
+                tbody.appendChild(row);
+            }
+
+            // Event listener untuk update kalkulasi
+            document.getElementById('workTable').addEventListener('input', (e) => {
+                if (e.target.matches('.presence-check, .input-cell')) calculateSalary();
+            });
+
+            // Kalkulasi awal
+            calculateSalary(true);
+        }
+
+        // Update Nama &
