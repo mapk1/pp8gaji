@@ -251,7 +251,7 @@
                     <label>Password</label>
                     <input type="password" class="form-control" id="loginPass" placeholder="Masukkan password" required>
                 </div>
-                <button type="button" class="btn-primary">
+                <button type="submit" class="btn-primary">
                     Log Masuk <i class="fas fa-arrow-right"></i>
                 </button>
             </form>
@@ -463,4 +463,127 @@
             calculateSalary(true);
         }
 
-        // Update Nama &
+        // Update Nama & Jawatan di Ringkasan
+        function updateProfile() {
+            const name = document.getElementById('empName').value || '-';
+            const role = document.getElementById('empRole').value || '-';
+            document.getElementById('sumName').innerText = name;
+            document.getElementById('sumRole').innerText = role;
+        }
+
+        // Fungsi Utama Kalkulasi
+        function calculateSalary(isInitial = false) {
+            let totalDays = 0, totalSales = 0, totalKasbon = 0, totalGift = 0;
+            const wagePerDay = parseFloat(document.getElementById('empWage').value) || 0;
+
+            document.querySelectorAll('#tableBody tr').forEach(row => {
+                const isChecked = row.querySelector('.presence-check').checked;
+                const salesInput = row.querySelector('.sales-input');
+                const kasbonInput = row.querySelector('.kasbon-input');
+                const giftInput = row.querySelector('.gift-input');
+
+                if (isChecked) {
+                    totalDays++;
+                    totalSales += parseFloat(salesInput.value) || 0;
+                    totalKasbon += parseFloat(kasbonInput.value) || 0;
+                    totalGift += parseFloat(giftInput.value) || 0;
+                }
+
+                // Warna merah/hijau untuk input jualan
+                const sVal = parseFloat(salesInput.value);
+                if (sVal < 0) { salesInput.className = 'input-cell sales-input negative'; }
+                else if (sVal > 0) { salesInput.className = 'input-cell sales-input positive'; }
+                else { salesInput.className = 'input-cell sales-input'; }
+            });
+
+            const basicSalary = totalDays * wagePerDay;
+            const commission = totalSales * 0.01; // 1% komisen
+            const netPay = (basicSalary + commission + totalGift) - totalKasbon;
+
+            // Format RM
+            const formatRM = (num) => new Intl.NumberFormat('ms-MY', { style: 'currency', currency: 'MYR' }).format(num);
+
+            // Update UI
+            document.getElementById('sumDays').innerText = totalDays + " Hari";
+            document.getElementById('sumSales').innerText = formatRM(totalSales);
+            document.getElementById('sumKasbon').innerText = "- " + formatRM(totalKasbon);
+            document.getElementById('sumGift').innerText = formatRM(totalGift);
+            document.getElementById('basicSalary').innerText = formatRM(basicSalary);
+            document.getElementById('commission').innerText = formatRM(commission);
+            
+            const netPayEl = document.getElementById('netPay');
+            netPayEl.innerText = formatRM(netPay);
+            
+            if (!isInitial) {
+                netPayEl.classList.remove('animate-update');
+                void netPayEl.offsetWidth;
+                netPayEl.classList.add('animate-update');
+            }
+        }
+
+        async function saveData() {
+    const name = document.getElementById('empName').value;
+    if(!name) { alert('Silakan isi nama karyawan terlebih dahulu!'); return; }
+
+    // Susun data (sama seperti sebelumnya)
+    const dataToSave = {
+        profile: {
+            name: name,
+            role: document.getElementById('empRole').value,
+            wage: parseFloat(document.getElementById('empWage').value) || 0
+        },
+        records: {},
+        updatedAt: new Date().toISOString()
+    };
+
+    document.querySelectorAll('#tableBody tr').forEach((row, index) => {
+        const day = index + 1;
+        const isChecked = row.querySelector('.presence-check').checked;
+        const sales = parseFloat(row.querySelector('.sales-input').value) || 0;
+        const kasbon = parseFloat(row.querySelector('.kasbon-input').value) || 0;
+        const gift = parseFloat(row.querySelector('.gift-input').value) || 0;
+        if (isChecked || sales || kasbon || gift) {
+            dataToSave.records[day] = { present: isChecked, sales, kasbon, gift };
+        }
+    });
+
+    try {
+        // Simpan ke Firebase, gunakan nama sebagai ID dokumen
+        await window.firebaseSetDoc(window.firebaseDoc(window.firebaseDB, "gaji", name), dataToSave);
+        alert(`✅ Data ${name} berhasil disimpan ke cloud!`);
+    } catch (e) {
+        console.error("Gagal menyimpan:", e);
+        alert("Gagal menyimpan, silakan periksa jaringan atau izin.");
+    }
+        }
+    </script>
+  <script type="module">
+  // Import the functions you need from the SDKs you need
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+import {initializeFirestore, doc , setDoc}
+  from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyCooICVEPJPbuxc4zTshgBctY1Xa79lyuM",
+  authDomain: "sistemgaji-1c18f.firebaseapp.com",
+  projectId: "sistemgaji-1c18f",
+  storageBucket: "sistemgaji-1c18f.firebasestorage.app",
+  messagingSenderId: "541727805003",
+  appId: "1:541727805003:web:3d4e0c0a05044f30fc87ce"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app,{experimentalForceLongPolling : true});
+
+  // Expose ke global agar fungsi di bagian sebelumnya dapat dipanggil
+  window.firebaseDB = db;
+  window.firebaseDoc = doc;
+  window.firebaseSetDoc = setDoc;
+  </script> 
+</body>
+</html>
+
+        
