@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sistem Peerkiraan Gaji</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+        --primary: #4f46e5;
+        --primary-hover: #4338ca;
+        --bg-dark: #0f172a;
+        --bg-card: rgba(255, 255, 255, 0.98);
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --success: #10b981;
+        --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    
+    body {
+        background: #f1f5f9; /* Latar belakang lebih cerah untuk HP */
+        color: var(--text-main);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+    .fade-in { animation: fadeIn 0.4s ease-in-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ================= LOGIN PAGE ================= */
+    #loginPage {
+        width: 100%; height: 100vh;
+        display: flex; align-items: center; justify-content: center;
+        padding: 20px;
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+    }
+    .login-card {
+        background: white; padding: 30px 20px; border-radius: 20px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        width: 100%; max-width: 400px; text-align: center;
+    }
+    .login-icon { font-size: 3rem; color: var(--primary); margin-bottom: 20px; }
+    .login-card h1 { font-size: 1.5rem; margin-bottom: 5px; }
+    .login-card p { color: var(--text-muted); margin-bottom: 25px; font-size: 0.9rem; }
+    .form-group { margin-bottom: 15px; text-align: left; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; color: var(--text-muted); }
+    .form-control {
+        width: 100%; padding: 12px 15px; border: 2px solid var(--border);
+        border-radius: 10px; font-size: 1rem; transition: all 0.3s; outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); }
+    .btn-primary {
+        background: var(--primary); color: white; border: none; padding: 14px;
+        border-radius: 10px; font-size: 1rem; font-weight: 600; width: 100%;
+        cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+
+    /* ================= DASHBOARD ================= */
+    #appDashboard { width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
+    
+    .app-header {
+        background: white; padding: 15px 20px; display: flex; justify-content: space-between;
+        align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 10;
+    }
+    .app-header h1 { font-size: 1.2rem; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+    .user-profile { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 35px; height: 35px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .btn-logout { background: transparent; border: 1px solid var(--danger); color: var(--danger); padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; }
+
+    /* TATA LETAK RESPONSIF */
+    .main-content {
+        flex: 1; padding: 15px; 
+        display: flex; /* Gunakan flexbox bukan grid */
+        flex-direction: column; /* Tumpuk ke bawah untuk HP secara default */
+        gap: 15px;
+        max-width: 1200px; margin: 0 auto; width: 100%; 
+    }
+
+    .left-panel { display: flex; flex-direction: column; gap: 15px; width: 100%; }
+    .right-panel { width: 100%; }
+    
+    .card { background: white; border-radius: 12px; padding: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); width: 100%; overflow: hidden; }
+    .card h3 { font-size: 1rem; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+
+    /* Form Profil */
+    .profile-grid { display: flex; flex-direction: column; gap: 10px; }
+    .profile-grid .form-group { margin-bottom: 0; }
+
+    /* Tabel */
+    .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 450px; }
+    th { background: #f8fafc; padding: 10px 8px; text-align: left; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+    td { padding: 8px; border-bottom: 1px solid var(--border); }
+    .input-cell { width: 100%; border: 1px solid #ddd; padding: 6px; border-radius: 4px; text-align: right; font-size: 0.8rem; }
+
+    /* Checkbox */
+    .checkbox-container { display: block; position: relative; cursor: pointer; width: 20px; height: 20px; margin: auto;}
+    .checkbox-container input { position: absolute; opacity: 0; }
+    .checkmark { position: absolute; top: 0; left: 0; height: 20px; width: 20px; background-color: #eee; border-radius: 4px; border: 2px solid #d1d5db; }
+    .checkbox-container input:checked ~ .checkmark { background-color: var(--primary); border-color: var(--primary); }
+    .checkmark:after { content: ""; position: absolute; display: none; left: 6px; top: 2px; width: 4px; height: 9px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .checkbox-container input:checked ~ .checkmark:after { display: block; }
+
+    /* Ringkasan */
+    .summary-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed var(--border); font-size: 0.85rem; }
+    .summary-label { color: var(--text-muted); }
+    .summary-value { font-weight: 600; text-align: right; }
+    .net-pay-box { background: linear-gradient(135deg, var(--primary), #818cf8); color: white; padding: 15px; border-radius: 10px; text-align: center; margin-top: 15px; }
+    .net-pay-label { font-size: 0.75rem; opacity: 0.9; }
+    .net-pay-value { font-size: 1.6rem; font-weight: 700; }
+
+    /* Tombol Aksi */
+    .action-buttons { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+    .btn-action { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 0.9rem;}
+    .btn-save { background: var(--primary); color: white; }
+    .btn-print { background: var(--success); color: white; }
+
+    /* ================= RESPONSIF DESKTOP ================= */
+    @media (min-width: 768px) {
+        .main-content {
+            flex-direction: row; /* Berdampingan di Desktop */
+            padding: 25px;
+            gap: 25px;
+        }
+        .left-panel { flex: 2; }
+        .right-panel { flex: 1; position: sticky; top: 80px; height: fit-content; }
+        
+        .profile-grid { flex-direction: row; }
+        .profile-grid .form-group { flex: 1; }
+        .card { padding: 20px; }
+        table { font-size: 0.9rem; }
+    }
+
+    /* ================= SLIP GAJI (PRINT) ================= */
+    #printSection {
+        display: none; background: white; width: 100%; max-width: 600px; margin: 20px auto; padding: 30px;
+        border: 1px solid var(--border); border-radius: 10px;
+    }
+    .slip-header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 15px; margin-bottom: 20px; }
+    .slip-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.95rem; }
+    .slip-row.bold { font-weight: bold; border-top: 1px solid #ccc; padding-top: 10px; margin-top: 10px; font-size: 1.1rem; }
+    .slip-footer { margin-top: 40px; text-align: center; font-size: 0.8rem; color: #888; }
+
+    @media print {
+        body * { visibility: hidden; }
+        #printSection, #printSection * { visibility: visible; }
+        #printSection { position: absolute; left: 0; top: 0; width: 100%; border: none; box-shadow: none; padding: 0;}
+    }
+</style>
+</head>
+<body>
+
+    <!-- ================= LOGIN PAGE ================= -->
+    <div id="loginPage" class="fade-in">
+        <div class="login-card">
+            <div class="login-icon"><i class="fas fa-user-shield"></i></div>
+            <h1>Log Masuk</h1>
+            <p>Masukkan ID Karyawan Anda</p>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>ID Karyawan</label>
+                    <input type="text" class="form-control" id="loginId" placeholder="Contoh: PXXX" required>
+                </div>
+                <button type="submit" class="btn-primary" id="btnLogin">
+                    Log Masuk <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+            <p id="loginError" style="color: var(--danger); margin-top: 10px; display: none;">ID tidak dijumpai!</p>
+          <p  style="margin-top:6px; color: black;">*Sila Minta Kepada Manager Jika belum Mempunyai ID</p>
+        </div>
+    </div>
+
+    <!-- ================= DASHBOARD ================= -->
+    <div id="appDashboard" class="hidden fade-in">
+        <header class="app-header">
+            <h1><i class="fas fa-wallet"></i> PP8GAJI</h1>
+            <div class="user-profile">
+                <span style="font-size: 0.85rem; font-weight: 600;" id="displayName">Karyawan</span>
+                <div class="avatar" id="avatarInitial">K</div>
+                <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="left-panel">
+                <div class="card">
+                    <h3><i class="fas fa-id-card"></i> Maklumat Karyawan</h3>
+                    <div class="profile-grid">
+                        <div class="form-group">
+                            <label>Nama Penuh</label>
+                            <input type="text" class="form-control" id="empName" readonly style="background: #e2e8f0;">
+                        </div>
+                        <div class="form-group">
+                            <label>Jawatan</label>
+                            <input type="text" class="form-control" id="empRole" readonly style="background: #e2e8f0;">
+                        </div>
+                        <div class="form-group">
+                            <label>Kadar Upah Harian (RM)</label>
+                            <input type="number" class="form-control" id="empWage" readonly style="background: #e2e8f0;">
+                        </div> 
+                        <div class="form-group">
+                             <label>Sif Kerja</label>
+                             <select class="form-control" id="empShift" onchange="calculateSalary()">
+                                <option value="Pagi">Sif Pagi</option>
+                                <option value="Malam">Sif Malam</option>
+                         </select>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-calendar-alt"></i> Rekod Kehadiran & Jualan</h3>
+                    <div class="table-wrapper">
+                        <table id="workTable">
+                            <thead>
+                                <tr>
+                                    <th>Tarikh</th>
+                                    <th>Hadir</th>
+                                    <th style="text-align: right;">Jualan (RM)</th>
+                                    <th style="text-align: right;">Advanced (RM)</th>
+                                    <th style="text-align: right;">Claim PP8 (RM)</th>
+                                    <th style="text-align: right;">GIFT (RM)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <class="card">
+                    <h3><i class="fas fa-calculator"></i> Penyata Gaji</h3>
+                    <div class="summary-item"><span class="summary-label">Jumlah Hari Kerja</span><span class="summary-value" id="sumDays">0 Hari</span></div>
+                    <div class="summary-item"><span class="summary-label">Gaji Pokok</span><span class="summary-value" id="basicSalary">RM 0.00</span></div>
+                    <div class="summary-item"><span class="summary-label">Jumlah Jualan</span><span class="summary-value" id="sumSales">RM 0.00</span></div>
+                    <div class="summary-item"><span class="summary-label">Komisen (1%)</span><span class="summary-value" id="commission">RM 0.00</span></div>
+                    <div class="summary-item"><span class="summary-label">Jumlah Claim</span><span class="summary-value" id="sumClaim">RM 0.00</span></div>
+                    <div class="summary-item"><span class="summary-label">Jumlah Gift</span><span class="summary-value" id="sumGift">RM 0.00</span></div>
+                    <div class="summary-item"><span class="summary-label">Bonus Penuh (RM100)</span><span class="summary-value" style="color: var(--success);" id="sumFullBonus">RM 0.00</span></div>
+                    <div class="summary-item"><span class="summary-label">Potongan Advanced</span><span class="summary-value" style="color: var(--danger);" id="sumAdvanced">- RM 0.00</span></div>                    
+                    <div class="summary-item"><span class="summary-label">Potongan Hostel</span><span class="summary-value" style="color: var(--danger);" id="sumHostel">- RM 0.00</span></div>                                   
+                    <hr style="border:0; border-top:1px solid var(--border); margin: 10px 0;">
+                    <div class="summary-item"><span class="summary-label" style="font-weight:bold; color:var(--text-main);">Gross Income</span><span class="summary-value" id="grossIncome" style="color: var(--primary);">RM 0.00</span></div>
+
+                    <div class="net-pay-box">
+                        <div class="net-pay-label">JUMLAH BERSIH (NET PAY)</div>
+                        <div class="net-pay-value" id="netPay">RM 0.00</div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn-action btn-save" id="btnSave" onclick="saveToFirebase()"><i class="fas fa-cloud-upload-alt"></i> Simpan Data</button>
+                        <button class="btn-action btn-print" onclick="printSlip()"><i class="fas fa-print"></i>Lihat Slip Gaji</button>
+                    </div>
+                </>
+            </div>
+        </main>
+    </div>
+
+    <!-- ================= SLIP GAJI (TAMPILAN CETAK) ================= -->
+    <div id="printSection">
+        <div class="slip-header">
+            <h2>SLIP GAJI </h2>
+            <p>Bulan Desember 2026</p>
+        </div>
+        <div class="slip-row"><span>Nama Karyawan:</span><strong id="printName">-</strong></div>
+        <div class="slip-row"><span>Jawatan:</span><strong id="printRole">-</strong></div>
+        <div class="slip-row"><span>Jumlah Hari Kerja:</span><strong id="printDays">0</strong></div>
+        <hr style="margin: 15px 0; border: 0; border-top: 1px dashed #ccc;">
+        <div class="slip-row"><span>Gaji Pokok</span><span id="printBasic">RM 0.00</span></div>
+        <div class="slip-row"><span>Komisen Jualan</span><span id="printComm">RM 0.00</span></div>
+        <div class="slip-row"><span>Claim</span><span id="printClaim">RM 0.00</span></div>
+        <div class="slip-row"><span>Gift</span><span id="printGift">RM 0.00</span></div>
+        <div class="slip-row"><span>Bonus Penuh Sebulan</span><span id="printFullBonus">RM 0.00</span></div>
+        <div class="slip-row" style="color: var(--danger);"><span>Potongan Advanced</span><span id="printAdvanced">- RM 0.00</span></div>
+        <div class="slip-row" style="color: var(--danger);"><span>Potongan Hostel</span><span id="printHostel">- RM 0.00</span></div>
+        <hr style="margin: 15px 0; border: 0; border-top: 1px dashed #ccc;">
+        <div class="slip-row bold"><span>GROSS INCOME</span><span id="printGross">RM 0.00</span></div>
+        <div class="slip-row bold" style="color: var(--primary); font-size: 1.2rem; border-top: none; padding-top: 5px;"><span>NET PAY</span><span id="printNet">RM 0.00</span></div>
+        <div class="slip-footer">
+            <p>Ini adalah slip gaji yang dibuat secara automatik oleh sistem.</p>
+            <p>Tarikh Cetak: <span id="printDate"></span></p>
+        </div>
+    </div>
+
+    <!-- ================= FIREBASE & APP LOGIC ================= -->
+        <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { initializeFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    // ⚠️ PASTIKAN KONFIGURASI INI SESUAI DENGAN MILIK ANDA ⚠️
+    const firebaseConfig = {
+        apiKey: "AIzaSyCooICVEPJPbuxc4zTshgBctY1Xa79lyuM",
+        authDomain: "sistemgaji-1c18f.firebaseapp.com",
+        projectId: "sistemgaji-1c18f",
+        storageBucket: "sistemgaji-1c18f.firebasestorage.app",
+        messagingSenderId: "541727805003",
+        appId: "1:541727805003:web:3d4e0c0a05044f30fc87ce"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = initializeFirestore(app, { experimentalForceLongPolling: true });
+
+    window.firebaseDB = db;
+    window.firebaseDoc = doc;
+    window.firebaseGetDoc = getDoc;
+    window.firebaseSetDoc = setDoc;
+
+    // --- VARIABEL GLOBAL ---
+    const DAYS_IN_MONTH = 31;
+    const MONTH_YEAR = "12/2026";     // Untuk tampilan tabel
+    const DB_MONTH_YEAR = "12-2026";  // Untuk ID Database (pakai strip)
+    let currentEmployeeId = "";
+    window.printData = {}; // Inisialisasi awal
+
+    // --- FUNGSI LOGIN ---
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const id = document.getElementById('loginId').value.trim().toUpperCase();
+        const btn = document.getElementById('btnLogin');
+        const err = document.getElementById('loginError');
+        
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyemak...';
+        btn.disabled = true;
+        err.style.display = 'none';
+
+        try {
+            const docRef = window.firebaseDoc(window.firebaseDB, "karyawan", id);
+            const docSnap = await window.firebaseGetDoc(docRef);
+
+            if (docSnap.exists()) {
+                currentEmployeeId = id;
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('appDashboard').classList.remove('hidden');
+                
+                const data = docSnap.data();
+                document.getElementById('displayName').innerText = data.nama || "Karyawan";
+                document.getElementById('avatarInitial').innerText = (data.nama || "K").charAt(0).toUpperCase();
+                document.getElementById('empName').value = data.nama || "";
+                document.getElementById('empRole').value = data.jawatan || "";
+                document.getElementById('empWage').value = data.upah || 0;
+                
+                initApp();
+                loadSavedData();
+            } else {
+                err.style.display = 'block';
+                err.innerText = "ID Karyawan tidak dijumpai!";
+            }
+        } catch (error) {
+            console.error("Login error:", error);
+            err.style.display = 'block';
+            err.innerText = "Ralat: " + error.message;
+        } finally {
+            btn.innerHTML = 'Log Masuk <i class="fas fa-arrow-right"></i>';
+            btn.disabled = false;
+        }
+    });
+
+    // --- FUNGSI LOGOUT ---
+    window.logout = function() {
+        if(confirm('Adakah anda pasti ingin log keluar?')) {
+            location.reload();
+        }
+    }
+
+    // --- FUNGSI INISIALISASI TABEL ---
+    function initApp() {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+
+        for (let i = 1; i <= DAYS_IN_MONTH; i++) {
+            let dateStr = `${i.toString().padStart(2, '0')}/${MONTH_YEAR}`;
+            let row = document.createElement('tr');
+            row.innerHTML = `
+                <td style="color: var(--text-muted); font-size: 0.8rem;">${dateStr}</td>
+                <td>
+                    <label class="checkbox-container">
+                        <input type="checkbox" class="presence-check">
+                        <span class="checkmark"></span>
+                    </label>
+                </td>
+                <td><input type="number" class="input-cell sales-input" placeholder="0" step="0.01"></td>
+                <td><input type="number" class="input-cell advanced-input" placeholder="0" step="0.01"></td>
+                <td><input type="number" class="input-cell claim-input" placeholder="0" step="0.01"></td>
+                <td><input type="number" class="input-cell gift-input" placeholder="0" step="0.01"></td>
+            `;
+            tbody.appendChild(row);
+        }
+
+        // Event listener diletakkan di sini setelah tabel dirender
+        document.getElementById('workTable').addEventListener('input', (e) => {
+            if (e.target.matches('.presence-check, .input-cell')) {
+                calculateSalary();
+            }
+        });
+
+        calculateSalary(true);
+    }
+
+    // --- FUNGSI KALKULASI ---
+    function calculateSalary(isInitial = false) {
+    let totalDays = 0, totalSales = 0, validSales = 0, totalAdvanced = 0, totalClaim = 0, totalGift = 0;
+    const wagePerDay = parseFloat(document.getElementById('empWage').value) || 0;
+    
+    // Ambil nilai Sif
+    const currentShift = document.getElementById('empShift').value;
+    let hostelDeduction = 0;
+    if (currentShift === "Pagi") {
+        hostelDeduction = 100;
+    } else if (currentShift === "Malam") {
+        hostelDeduction = 50;
+    }
+
+    document.querySelectorAll('#tableBody tr').forEach(row => {
+        const isChecked = row.querySelector('.presence-check').checked;
+        const salesInput = row.querySelector('.sales-input');
+        const advancedInput = row.querySelector('.advanced-input');
+        const claimInput = row.querySelector('.claim-input');
+        const giftInput = row.querySelector('.gift-input');
+       
+        if (isChecked) {
+            totalDays++;
+            const currentSales = parseFloat(salesInput.value) || 0;
+            totalSales += currentSales;
+            
+            if (currentSales > 0) validSales += currentSales; 
+            
+            totalAdvanced += parseFloat(advancedInput.value) || 0;
+            totalClaim += parseFloat(claimInput.value) || 0;
+            totalGift += parseFloat(giftInput.value) || 0;
+        }
+    });
+    // 👇 --- LOGIKA BONUS BULAN PENUH --- 👇
+    // 1. Hitung jumlah hari dalam bulan berjalan (Misal: 12/2026 = 31 hari)
+    const parts = MONTH_YEAR.split('/'); // Memisahkan "12" dan "2026"
+    const monthNum = parseInt(parts[0]);
+    const yearNum = parseInt(parts[1]);
+    const daysInMonth = new Date(yearNum, monthNum, 0).getDate();
+
+    // 2. Cek apakah hari kerja sama dengan jumlah hari di bulan tersebut
+    let fullMonthBonus = 0;
+    if (totalDays === daysInMonth && daysInMonth > 0) {
+        fullMonthBonus = 100; // Dapat bonus 100
+    }
+      
+    const basicSalary = totalDays * wagePerDay;
+    const commission = totalSales * 0.01; 
+    const grossIncome = basicSalary + commission + totalClaim + totalGift + fullMonthBonus;
+    
+    // Net Pay dikurangi Advanced DAN Potongan Hostel
+    const netPay = grossIncome - totalClaim - totalAdvanced - hostelDeduction - totalGift;
+
+    const formatRM = (num) => new Intl.NumberFormat('ms-MY', { style: 'currency', currency: 'MYR' }).format(num);
+
+    // Update DOM Dashboard
+    document.getElementById('sumDays').innerText = totalDays + " Hari";
+    document.getElementById('sumSales').innerText = formatRM(totalSales);
+    document.getElementById('commission').innerText = formatRM(commission);
+    document.getElementById('sumFullBonus').innerText = formatRM(fullMonthBonus);
+    document.getElementById('sumClaim').innerText = formatRM(totalClaim);
+    document.getElementById('sumGift').innerText = formatRM(totalGift);
+    document.getElementById('sumAdvanced').innerText = "- " + formatRM(totalAdvanced);
+    document.getElementById('sumHostel').innerText = "- " + formatRM(hostelDeduction);
+    document.getElementById('basicSalary').innerText = formatRM(basicSalary);
+    document.getElementById('grossIncome').innerText = formatRM(grossIncome);
+    document.getElementById('netPay').innerText = formatRM(netPay);
+
+    // Simpan untuk kegunaan Cetak
+    window.printData = {
+        basic: basicSalary, comm: commission, claim: totalClaim, fullBonus: fullMonthBonus , gift: totalGift ,
+        advanced: totalAdvanced, hostel: hostelDeduction, gross: grossIncome, net: netPay, days: totalDays
+    };
+       }
+    // --- FUNGSI UNTUK MEMUAT DATA DARI FIREBASE ---
+    async function loadSavedData() {
+    if (!currentEmployeeId) return;
+
+    try {
+        const docRef = window.firebaseDoc(window.firebaseDB, "gaji_karyawan", currentEmployeeId + "_" + DB_MONTH_YEAR);
+        const docSnap = await window.firebaseGetDoc(docRef);
+
+        if (docSnap.exists()) {
+            const data = docSnap.data();
+          if (data.sif){document.getElementById('empShift').value = data.sif;}
+            const records = data.records || {};
+
+            document.querySelectorAll('#tableBody tr').forEach((row, index) => {
+                const day = index + 1;
+                if (records[day]) {
+                    row.querySelector('.presence-check').checked = records[day].present;
+                    
+                    const sales = records[day].sales || 0;
+                    const advanced = records[day].advanced || 0;
+                    const claim = records[day].claim || 0;
+                    const gift = records[day].gift || 0;
+                    
+                    row.querySelector('.sales-input').value = sales !== 0 ? sales : '';
+                    row.querySelector('.advanced-input').value = advanced !== 0 ? advanced : '';
+                    row.querySelector('.claim-input').value = claim !== 0 ? claim : '';
+                    row.querySelector('.gift-input').value = gift !== 0 ? gift : '';
+                }
+            });
+
+            calculateSalary();
+        }
+    } catch (error) {
+        console.error("Gagal memuat data:", error);
+    }
+}
+
+    // --- FUNGSI SIMPAN KE FIREBASE (Dibuat Global) ---
+       window.saveToFirebase = async function() {
+        if(!currentEmployeeId) {
+            alert("Sila login semula.");
+            return;
+        }
+
+        const btn = document.getElementById('btnSave');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+        btn.disabled = true;
+
+        const dataToSave = {
+    updatedAt: new Date().toISOString(),
+    bulan: MONTH_YEAR,
+    sif: document.getElementById('empShift').value, // BARIS BARU (Simpan Sif)
+    records: {}
+        };
+
+        document.querySelectorAll('#tableBody tr').forEach((row, index) => {
+            const day = index + 1;
+            const isChecked = row.querySelector('.presence-check').checked;
+            const sales = parseFloat(row.querySelector('.sales-input').value) || 0;
+            const advanced = parseFloat(row.querySelector('.advanced-input').value) || 0;
+            const claim = parseFloat(row.querySelector('.claim-input').value) || 0;
+            const gift = parseFloat(row.querySelector('.gift-input').value) || 0;
+            
+            if (isChecked || sales !== 0 || advanced !== 0 || claim !== 0) {
+                dataToSave.records[day] = { present: isChecked, sales, advanced, claim, gift};
+            }
+        });
+
+        try {
+            const docRef = window.firebaseDoc(window.firebaseDB, "gaji_karyawan", currentEmployeeId + "_" + DB_MONTH_YEAR);
+            await window.firebaseSetDoc(docRef, dataToSave);
+            alert(`✅ Berjaya!\n\nData gaji telah disimpan ke dalam sistem Firebase.`);
+        } catch (e) {
+        console.error("Save error:", e);
+        // UBAH BARIS INI AGAR MENAMPILKAN ERROR ASLI
+        alert("❌ Gagal menyimpan data.\n\nPesan Error: " + e.message);
+        } finally {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+    }
+
+        // --- FUNGSI LIHAT SLIP GAJI ---
+    window.printSlip = function() {
+        if(!window.printData || window.printData.days === undefined) {
+            alert("Sila isi kehadiran terlebih dahulu.");
+            return;
+        }
+
+        try { // <-- try ini sebelumnya hilang
+            const formatRM = (num) => new Intl.NumberFormat('ms-MY', { style: 'currency', currency: 'MYR' }).format(isNaN(Number(num)) ? 0 : Number(num));
+            const d = window.printData;
+            const now = new Date();
+
+            document.getElementById('printName').innerText = document.getElementById('empName').value || "-";
+            document.getElementById('printRole').innerText = document.getElementById('empRole').value || "-";
+            document.getElementById('printDays').innerText = d.days + " Hari";
+            document.getElementById('printBasic').innerText = formatRM(d.basic);
+            document.getElementById('printComm').innerText = formatRM(d.comm);
+            document.getElementById('printClaim').innerText = formatRM(d.claim);
+            document.getElementById('printGift').innerText = formatRM(d.gift);
+            document.getElementById('printFullBonus').innerText = formatRM(d.fullBonus);
+            document.getElementById('printAdvanced').innerText = "- " + formatRM(d.advanced);
+            document.getElementById('printHostel').innerText = "- " + formatRM(d.hostel);
+            document.getElementById('printGross').innerText = formatRM(d.gross);
+            document.getElementById('printNet').innerText = formatRM(d.net);
+            document.getElementById('printDate').innerText = now.toLocaleDateString('ms-MY') + " " + now.toLocaleTimeString('ms-MY');
+
+            // Sembunyikan dashboard, tampilkan slip saja
+            document.getElementById('appDashboard').style.display = 'none';
+            const printSec = document.getElementById('printSection');
+            printSec.style.display = 'block';
+            window.scrollTo(0, 0);
+
+            // Tidak memanggil window.print() otomatis
+
+        } catch (error) {
+            console.error("Error Lihat Slip:", error);
+            alert("Gagal membuka slip: " + error.message);
+            document.getElementById('printSection').style.display = 'none';
+            document.getElementById('appDashboard').style.display = 'flex';
+        }
+    };
+
+    // Fungsi tombol Kembali dari tampilan slip
+    window.closePrint = function() {
+        document.getElementById('printSection').style.display = 'none';
+        document.getElementById('appDashboard').style.display = 'flex';
+    };
+</script>
+        
